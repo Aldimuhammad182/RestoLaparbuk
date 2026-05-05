@@ -1,0 +1,328 @@
+import React, { useState } from 'react';
+import { 
+  Utensils, 
+  ShoppingBag, 
+  Plus, 
+  Star, 
+  CheckCircle2, 
+  MessageSquare, 
+  CreditCard, 
+  ChevronLeft, 
+  ChevronRight, 
+  ArrowRight,
+  Minus
+} from 'lucide-react';
+
+const App = () => {
+  const [page, setPage] = useState('welcome');
+  const [tableNumber, setTableNumber] = useState('');
+  const [cart, setCart] = useState([]);
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [comment, setComment] = useState('');
+
+  // Dark Theme Palette
+  const colors = {
+    bg: '#0F172A',      // Slate 900
+    card: '#1E293B',    // Slate 800
+    accent: '#10B981',  // Emerald 500
+    text: '#F8FAFC',    // Slate 50
+    muted: '#94A3B8'    // Slate 400
+  };
+
+  const menuItems = [
+    { 
+      id: 1, name: 'Nasi Goreng Spesial', price: 25000, category: 'Makanan', 
+      desc: 'Nasi goreng rempah dengan telur mata sapi dan ayam goreng.',
+      image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 2, name: 'Nasi Goreng Seafood', price: 30000, category: 'Makanan', 
+      desc: 'Nasi goreng gurih dengan udang, cumi, dan bakso ikan.',
+      image: 'https://images.unsplash.com/photo-1512058560366-cd242d45869d?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 4, name: 'Ayam Bakar Madu', price: 28000, category: 'Makanan', 
+      desc: 'Ayam bakar bumbu madu manis gurih dengan sambal terasi.',
+      image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 5, name: 'Bakso Urat Wonogiri', price: 18000, category: 'Makanan', 
+      desc: 'Bakso urat jumbo dengan kuah kaldu sapi asli.',
+      image: 'https://images.unsplash.com/photo-1593001419752-09492167d403?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 6, name: 'Mie Ayam Pangsit', price: 15000, category: 'Makanan', 
+      desc: 'Mie kenyal dengan topping ayam kecap dan pangsit renyah.',
+      image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 7, name: 'Pizza Margherita', price: 55000, category: 'Makanan', 
+      desc: 'Pizza tipis krispi dengan mozzarella lumer.',
+      image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 8, name: 'Classic Beef Burger', price: 35000, category: 'Makanan', 
+      desc: 'Daging sapi panggang tebal dengan keju cheddar.',
+      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 3, name: 'Es Teh Manis', price: 5000, category: 'Minuman', 
+      desc: 'Teh melati seduh segar dengan es batu.',
+      image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 9, name: 'Es Jeruk Peras', price: 8000, category: 'Minuman', 
+      desc: 'Jeruk peras murni kaya vitamin C.',
+      image: 'https://images.unsplash.com/photo-1557800636-894a64c1696f?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 10, name: 'Es Kelapa Muda', price: 12000, category: 'Minuman', 
+      desc: 'Air kelapa muda segar langsung dari buahnya.',
+      image: 'https://images.unsplash.com/photo-1559839914-17aae19cea0e?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 11, name: 'Es Doger', price: 10000, category: 'Minuman', 
+      desc: 'Es serut santan dengan ketan hitam dan pacar cina.',
+      image: 'https://images.unsplash.com/photo-1549395156-e0c1fe6fc7a5?auto=format&fit=crop&w=800&q=80' 
+    },
+    { 
+      id: 12, name: 'Es Campur Spesial', price: 12000, category: 'Minuman', 
+      desc: 'Campuran buah segar, jelly, dan susu kental manis.',
+      image: 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?auto=format&fit=crop&w=800&q=80' 
+    }
+  ];
+
+  const addToCart = (item) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === item.id);
+      if (existing) {
+        return prev.map(i => i.id === item.id ? { ...i, qty: i.qty + 1 } : i);
+      }
+      return [...prev, { ...item, qty: 1 }];
+    });
+  };
+
+  const removeFromCart = (id) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === id);
+      if (existing && existing.qty > 1) {
+        return prev.map(i => i.id === id ? { ...i, qty: i.qty - 1 } : i);
+      }
+      return prev.filter(i => i.id !== id);
+    });
+  };
+
+  const totalPrice = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+
+  const handleImgError = (e) => {
+    e.target.src = "https://images.unsplash.com/photo-1495195129352-aeb325a55b65?auto=format&fit=crop&w=800&q=80";
+  };
+
+  return (
+    <div className="font-sans min-h-screen" style={{ backgroundColor: colors.bg, color: colors.text }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; transition: all 0.2s ease-in-out; }
+        .page-fade { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      `}</style>
+
+      {/* 1. WELCOME PAGE */}
+      {page === 'welcome' && (
+        <div className="flex flex-col items-center justify-center min-h-screen p-6 page-fade">
+          <div className="p-8 rounded-3xl w-full max-w-md text-center border border-slate-800" style={{ backgroundColor: colors.card }}>
+            <div className="w-20 h-20 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-8 border border-emerald-500/20">
+              <Utensils size={40} className="text-emerald-500" />
+            </div>
+            <h1 className="text-3xl font-bold mb-2 tracking-tight">"Agus <span className="text-emerald-500">lapar buk"</span></h1>
+            <p className="text-slate-400 mb-10 text-sm">Pesanan digital untuk kenyamanan maksimal.</p>
+            
+            <div className="space-y-6 text-left">
+              <div>
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 block">No. Meja</label>
+                <input 
+                  type="number" 
+                  placeholder="00" 
+                  value={tableNumber}
+                  onChange={(e) => setTableNumber(e.target.value)}
+                  className="w-full p-4 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 outline-none text-2xl font-bold text-center text-white"
+                />
+              </div>
+              <button 
+                disabled={!tableNumber} 
+                onClick={() => setPage('menu')}
+                className="w-full py-4 rounded-xl font-bold text-slate-900 bg-emerald-500 hover:bg-emerald-400 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+              >
+                MULAI PESAN <ArrowRight size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. MENU PAGE */}
+      {page === 'menu' && (
+        <div className="min-h-screen pb-32 page-fade">
+          <header className="sticky top-0 z-30 p-6 flex justify-between items-center border-b border-slate-800 bg-[#0F172A]/80 backdrop-blur-md">
+            <div>
+              <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Meja #{tableNumber}</p>
+              <h2 className="text-xl font-bold">Agus Lapar Buk</h2>
+            </div>
+            <div className="relative p-3 bg-slate-800 rounded-xl">
+              <ShoppingBag size={20} className="text-slate-300" />
+              {cart.length > 0 && (
+                <span className="absolute -top-1 -right-1 bg-emerald-500 text-slate-900 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#0F172A]">
+                  {cart.reduce((a, b) => a + b.qty, 0)}
+                </span>
+              )}
+            </div>
+          </header>
+
+          <div className="p-6 space-y-12 max-w-4xl mx-auto">
+            {['Makanan', 'Minuman'].map(category => (
+              <section key={category}>
+                <h3 className="text-sm font-bold text-slate-500 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                  <span className="w-1 h-4 bg-emerald-500 rounded-full"></span> {category}
+                </h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {menuItems.filter(i => i.category === category).map(item => (
+                    <div key={item.id} className="bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-800 flex items-center p-3 gap-4">
+                      <div className="w-24 h-24 flex-shrink-0 rounded-xl overflow-hidden">
+                        <img 
+                          src={item.image} 
+                          alt={item.name} 
+                          onError={handleImgError}
+                          className="w-full h-full object-cover" 
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-bold text-sm mb-1">{item.name}</h4>
+                        <p className="text-xs text-slate-500 line-clamp-1 mb-2">{item.desc}</p>
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-emerald-500 text-sm">Rp {item.price.toLocaleString()}</span>
+                          <button 
+                            onClick={() => addToCart(item)} 
+                            className="p-2 rounded-lg bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-slate-900"
+                          >
+                            <Plus size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          {cart.length > 0 && (
+            <div className="fixed bottom-6 left-0 right-0 px-6 z-40">
+              <div className="max-w-md mx-auto bg-emerald-500 text-slate-900 rounded-2xl shadow-xl p-4 flex justify-between items-center">
+                <div>
+                  <p className="text-[9px] uppercase font-bold opacity-70">Total Pesanan</p>
+                  <p className="text-lg font-bold">Rp {totalPrice.toLocaleString()}</p>
+                </div>
+                <button 
+                  onClick={() => setPage('payment')} 
+                  className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-xs"
+                >
+                  LANJUT BAYAR
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3. PAYMENT PAGE */}
+      {page === 'payment' && (
+        <div className="min-h-screen p-6 page-fade">
+          <div className="max-w-md mx-auto">
+            <button onClick={() => setPage('menu')} className="mb-6 flex items-center gap-2 text-slate-500 font-bold text-xs">
+              <ChevronLeft size={16} /> Kembali
+            </button>
+            <div className="p-6 rounded-3xl border border-slate-800" style={{ backgroundColor: colors.card }}>
+              <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+                <CreditCard size={20} className="text-emerald-500" /> Rincian Bayar
+              </h2>
+              <div className="space-y-4 mb-8">
+                {cart.map(item => (
+                  <div key={item.id} className="flex justify-between text-sm">
+                    <span className="text-slate-400">{item.qty}x {item.name}</span>
+                    <span className="font-bold">Rp {(item.price * item.qty).toLocaleString()}</span>
+                  </div>
+                ))}
+                <div className="pt-4 border-t border-slate-700 flex justify-between items-center">
+                  <span className="font-bold">Total</span>
+                  <span className="text-xl font-bold text-emerald-500">Rp {totalPrice.toLocaleString()}</span>
+                </div>
+              </div>
+              <div className="bg-slate-900 p-6 rounded-2xl text-center border border-slate-700 mb-8">
+                <div className="bg-white w-40 h-40 mx-auto mb-4 p-2 rounded-lg flex items-center justify-center">
+                   <svg viewBox="0 0 100 100" className="w-full h-full text-slate-900 fill-current">
+                     <path d="M10,10h30v30h-30V10z M60,10h30v30h-30V10z M10,60h30v30h-30V60z M45,45h10v10h-10V45z" />
+                   </svg>
+                </div>
+                <p className="text-[10px] font-bold text-emerald-500 uppercase">Scan QRIS Agus</p>
+              </div>
+              <button onClick={() => setPage('success')} className="w-full py-4 rounded-xl font-bold bg-emerald-500 text-slate-900">SUDAH BAYAR</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4. SUCCESS PAGE */}
+      {page === 'success' && (
+        <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-[#0F172A] page-fade">
+          <div className="p-10 rounded-3xl text-center max-w-sm w-full border border-slate-800 bg-slate-800/50">
+            <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 size={40} className="text-emerald-500" />
+            </div>
+            <h1 className="text-2xl font-bold mb-2">Berhasil!</h1>
+            <p className="text-slate-400 text-sm mb-8">Pesanan sedang diproses. Mohon tunggu di meja #{tableNumber}.</p>
+            <button onClick={() => setPage('rating')} className="w-full py-4 rounded-xl font-bold bg-emerald-500 text-slate-900">BERI NILAI</button>
+          </div>
+        </div>
+      )}
+
+      {/* 5. RATING PAGE */}
+      {page === 'rating' && (
+        <div className="flex flex-col items-center justify-center min-h-screen p-6 page-fade">
+          <div className="p-8 rounded-3xl text-center max-w-md w-full border border-slate-800" style={{ backgroundColor: colors.card }}>
+            <h2 className="text-xl font-bold mb-8 text-emerald-500">Puas dengan Agus?</h2>
+            <div className="flex justify-center gap-2 mb-8">
+              {[1, 2, 3, 4, 5].map((num) => (
+                <button key={num} onClick={() => setRating(num)}>
+                  <Star size={32} className={`${rating >= num ? 'fill-emerald-500 text-emerald-500' : 'text-slate-700'}`} />
+                </button>
+              ))}
+            </div>
+            <textarea 
+              placeholder="Masukan Anda..." 
+              className="w-full p-4 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 outline-none mb-8 min-h-[100px] text-sm text-white" 
+              value={comment} 
+              onChange={(e) => setComment(e.target.value)} 
+            />
+            <button 
+              onClick={() => { 
+                alert('Terima kasih, Gus!'); 
+                setPage('welcome'); 
+                setCart([]); 
+                setTableNumber(''); 
+                setRating(0); 
+                setComment(''); 
+              }} 
+              className="w-full py-4 rounded-xl font-bold bg-emerald-500 text-slate-900"
+            >
+              KIRIM
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;
